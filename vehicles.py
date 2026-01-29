@@ -31,7 +31,8 @@ class Vehicle:
 ## updating position and fuel based on velocity and speed
     def update(self, dt: float) -> None:
         self.position += self.velocity * dt
-        self.fuel = max(0, self.fuel - self.speed * dt)     
+        FUEL_CONSUMPTION_RATE = 1.5
+        self.fuel = max(0, self.fuel - self.speed * dt * FUEL_CONSUMPTION_RATE)     
 
 class Chaser(Vehicle):          ## chaser class using inheritance from vehicle
     def decide_action(self, target_position: Vector2D) -> None:

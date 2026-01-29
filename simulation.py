@@ -16,6 +16,11 @@ def physics_thread(chaser: Chaser, target: Target, dt: float, running: threading
             # Save positions for plotting
             chaser_positions.append(Vector2D(chaser.position.x, chaser.position.y))
             target_positions.append(Vector2D(target.position.x, target.position.y))
+
+            if chaser.fuel <= 0 or target.fuel <= 0:
+                print("Simulation stopped: Fuel depleted.")
+                running.clear()
+                break
         time.sleep(dt)
 
 # Decision thread: simple rule-based AI for Chaser
