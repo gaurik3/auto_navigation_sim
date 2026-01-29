@@ -2,29 +2,31 @@ import threading
 import time
 from vector import Vector2D
 from vehicles import Chaser, Target
+from typing import List, Tuple
 
 # Lock to avoid race conditions
 lock = threading.Lock()
 
 # Physics thread: updates positions and fuel
-def physics_thread(chaser: Chaser, target: Target, dt: float, running: threading.Event):
+def physics_thread(chaser: Chaser, target: Target, dt: float, running: threading.Event, chaser_positions: List[Vector2D], target_positions: List[Vector2D]):
     while running.is_set():
         with lock:
             chaser.update(dt)
             target.update(dt)
+            # Save positions for plotting
+            chaser_positions.append(Vector2D(chaser.position.x, chaser.position.y))
+            target_positions.append(Vector2D(target.position.x, target.position.y))
         time.sleep(dt)
 
-# Decision thread: simple rule-based AI for Chaser
 # Decision thread: simple rule-based AI for Chaser
 def decision_thread(chaser: Chaser, target: Target, dt: float, running: threading.Event):
     while running.is_set():
         with lock:
-            # Calculate distance to target
             dx = target.position.x - chaser.position.x
             dy = target.position.y - chaser.position.y
             distance = (dx**2 + dy**2) ** 0.5
 
-            # Determine relative direction
+            # Relative direction
             if dx > 0 and dy > 0:
                 direction = "north east"
             elif dx > 0 and dy < 0:
@@ -46,21 +48,21 @@ def decision_thread(chaser: Chaser, target: Target, dt: float, running: threadin
 
             # Decide speed
             if distance > 5.0:
-                chaser.speed = min(chaser.speed + 0.5, 10.0)  # speed up
+                chaser.speed = min(chaser.speed + 0.5, 10.0)
             elif distance < 2.0:
-                chaser.speed = max(chaser.speed - 0.5, 0)     # slow down
+                chaser.speed = max(chaser.speed - 0.5, 0)
 
-            # Update direction (velocity) toward target
+            # Update velocity toward target
             if distance != 0:
                 chaser.velocity.x = dx / distance * chaser.speed
                 chaser.velocity.y = dy / distance * chaser.speed
 
-            # Print telemetry for debugging / reference
-            print(f"DECISION TELEMETRY | Distance: {distance:.2f} | Relative direction: {direction} | Speed: {chaser.speed:.2f}")
+            # Telemetry (optional debug)
+            # print(f"DECISION | Distance: {distance:.2f} | Dir: {direction} | Speed: {chaser.speed:.2f}")
             
         time.sleep(dt)
 
-# Logging / ASCII dashboard thread
+# Logging thread (ASCII dashboard)
 def logging_thread(chaser: Chaser, target: Target, running: threading.Event):
     while running.is_set():
         with lock:
@@ -71,18 +73,21 @@ def logging_thread(chaser: Chaser, target: Target, running: threading.Event):
             print(f"CHASER STATUS | Distance: {distance:.2f} | Fuel: [{fuel_bar}] | Speed: {chaser.speed:.2f}")
         time.sleep(0.5)
 
-# Main function to run threads
-if __name__ == "__main__":
-    dt = 0.1  # timestep
+# Run the multithreaded simulation
+def run_multithreaded_simulation(sim_time: float = 10.0, dt: float = 0.1) -> Tuple[List[Vector2D], List[Vector2D]]:
     chaser = Chaser(position=Vector2D(0, 0), velocity=Vector2D(1, 1), fuel=100, speed=1)
     target = Target(position=Vector2D(10, 10), velocity=Vector2D(1, 0), fuel=100, speed=1)
 
-    # Event flag to control threads
+    # Lists to store trajectory
+    chaser_positions: List[Vector2D] = []
+    target_positions: List[Vector2D] = []
+
+    # Event flag
     running = threading.Event()
     running.set()
 
     # Create threads
-    t1 = threading.Thread(target=physics_thread, args=(chaser, target, dt, running))
+    t1 = threading.Thread(target=physics_thread, args=(chaser, target, dt, running, chaser_positions, target_positions))
     t2 = threading.Thread(target=decision_thread, args=(chaser, target, dt, running))
     t3 = threading.Thread(target=logging_thread, args=(chaser, target, running))
 
@@ -91,9 +96,9 @@ if __name__ == "__main__":
     t2.start()
     t3.start()
 
-    # Let simulation run for 10 seconds
-    time.sleep(10)
-    running.clear()  # signal threads to stop
+    # Run simulation for given time
+    time.sleep(sim_time)
+    running.clear()  # stop threads
 
     # Wait for threads to finish
     t1.join()
@@ -101,3 +106,8 @@ if __name__ == "__main__":
     t3.join()
 
     print("Simulation finished.")
+    return chaser_positions, target_positions
+
+# Allow running standalone for testing
+if __name__ == "__main__":
+    chaser_positions, target_positions = run_multithreaded_simulation(sim_time=10, dt=0.1)
