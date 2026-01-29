@@ -26,21 +26,21 @@ def decision_thread(chaser: Chaser, target: Target, dt: float, running: threadin
 
             # Determine relative direction
             if dx > 0 and dy > 0:
-                direction = "up-right"
+                direction = "north east"
             elif dx > 0 and dy < 0:
-                direction = "down-right"
+                direction = "south east"
             elif dx < 0 and dy > 0:
-                direction = "up-left"
+                direction = "north west"
             elif dx < 0 and dy < 0:
-                direction = "down-left"
+                direction = "south west"
             elif dx > 0:
-                direction = "right"
+                direction = "east"
             elif dx < 0:
-                direction = "left"
+                direction = "west"
             elif dy > 0:
-                direction = "up"
+                direction = "north"
             elif dy < 0:
-                direction = "down"
+                direction = "south"
             else:
                 direction = "here"
 
