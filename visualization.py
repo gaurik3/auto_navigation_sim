@@ -1,9 +1,10 @@
 import matplotlib.pyplot as plt
 from vector import Vector2D
 from typing import List
+import os
 
 def plot_trajectories(chaser_positions: List[Vector2D], target_positions: List[Vector2D], save_path: str = "output/trajectories.png") -> None:
-
+    os.makedirs(os.path.dirname(save_path), exist_ok=True)
     # Extract x and y coordinates
     chaser_x = [pos.x for pos in chaser_positions]
     chaser_y = [pos.y for pos in chaser_positions]
