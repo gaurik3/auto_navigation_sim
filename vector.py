@@ -27,7 +27,7 @@ class Vector2D:
 ## When someone does print(v) instead of object location it gives an output like this (3.14, 2.72)
     def __str__(self) -> str:
         return f"({self.x:.2f}, {self.y:.2f})"
-
+##Sample input to test the class
 if __name__ == "__main__":
     v1 = Vector2D(1, 2)
     v2 = Vector2D(3, 4)
@@ -36,5 +36,4 @@ if __name__ == "__main__":
     print("v2:", v2)
     print("v1 + v2 =", v1 + v2)
     print("v2 - v1 =", v2 - v1)
-    print("v1 * 0.5 =", v1 * 0.5)
-  
+    print("v1 * 0.5 =", v1 * 0.5)  

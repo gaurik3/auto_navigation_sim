@@ -1,6 +1,6 @@
-"""
-Profiler script for analyzing the performance of the simulation.
-"""
+
+##Profiler script for analyzing the performance of the simulation.
+
 
 import cProfile
 from simulation import run_multithreaded_simulation
@@ -13,10 +13,10 @@ def profile_simulation():
     profiler.enable()
 
     # Run simulation for profiling
-    run_multithreaded_simulation(sim_time=5.0, dt=0.1)  # shorter time for profiling
+    run_multithreaded_simulation(sim_time=5.0, dt=0.1)  
 
     profiler.disable()
-    profiler.print_stats(sort="cumtime")  # Sort by cumulative time
+    profiler.print_stats(sort="cumtime")  
 
 if __name__ == "__main__":
     profile_simulation()

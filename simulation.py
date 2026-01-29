@@ -7,7 +7,7 @@ from typing import List, Tuple
 # Lock to avoid race conditions
 lock = threading.Lock()
 
-# Physics thread: updates positions and fuel
+# it is used for updating the fuel, speed andthe position of the vehicles
 def physics_thread(chaser: Chaser, target: Target, dt: float, running: threading.Event, chaser_positions: List[Vector2D], target_positions: List[Vector2D]):
     while running.is_set():
         with lock:
@@ -24,6 +24,7 @@ def decision_thread(chaser: Chaser, target: Target, dt: float, running: threadin
         with lock:
             dx = target.position.x - chaser.position.x
             dy = target.position.y - chaser.position.y
+            ##euclidean distance formula for calculating distance
             distance = (dx**2 + dy**2) ** 0.5
 
             # Relative direction
@@ -55,14 +56,10 @@ def decision_thread(chaser: Chaser, target: Target, dt: float, running: threadin
             # Update velocity toward target
             if distance != 0:
                 chaser.velocity.x = dx / distance * chaser.speed
-                chaser.velocity.y = dy / distance * chaser.speed
-
-            # Telemetry (optional debug)
-            # print(f"DECISION | Distance: {distance:.2f} | Dir: {direction} | Speed: {chaser.speed:.2f}")
-            
+                chaser.velocity.y = dy / distance * chaser.speed      
         time.sleep(dt)
 
-# Logging thread (ASCII dashboard)
+# takes the logs of the chaser vehicle in th form of an ASCII dashboard
 def logging_thread(chaser: Chaser, target: Target, running: threading.Event):
     while running.is_set():
         with lock:
@@ -73,7 +70,7 @@ def logging_thread(chaser: Chaser, target: Target, running: threading.Event):
             print(f"CHASER STATUS | Distance: {distance:.2f} | Fuel: [{fuel_bar}] | Speed: {chaser.speed:.2f}")
         time.sleep(0.5)
 
-# Run the multithreaded simulation
+# starting the multithreaded simulation
 def run_multithreaded_simulation(sim_time: float = 10.0, dt: float = 0.1) -> Tuple[List[Vector2D], List[Vector2D]]:
     chaser = Chaser(position=Vector2D(0, 0), velocity=Vector2D(1, 1), fuel=100, speed=1)
     target = Target(position=Vector2D(10, 10), velocity=Vector2D(1, 0), fuel=100, speed=1)
@@ -108,6 +105,6 @@ def run_multithreaded_simulation(sim_time: float = 10.0, dt: float = 0.1) -> Tup
     print("Simulation finished.")
     return chaser_positions, target_positions
 
-# Allow running standalone for testing
+# Sample for testing
 if __name__ == "__main__":
     chaser_positions, target_positions = run_multithreaded_simulation(sim_time=10, dt=0.1)

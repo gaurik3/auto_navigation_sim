@@ -1,8 +1,4 @@
-"""
-Main entry point for running the autonomous vehicle simulation
-and visualizing trajectories.
-"""
-
+##taking the main inputs from the simulation and visualization files and running the main program
 from simulation import run_multithreaded_simulation
 from visualization import plot_trajectories
 
