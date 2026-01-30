@@ -27,7 +27,6 @@ def physics_thread(chaser: Chaser, target: Target, dt: float, running: threading
 def decision_thread(chaser: Chaser, target: Target, dt: float, running: threading.Event):
     while running.is_set():
         with lock:
-            # Delegate decision-making to the Chaser object
             chaser.decide_action(target.position)
         time.sleep(dt)
 
