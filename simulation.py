@@ -13,11 +13,11 @@ def physics_thread(chaser: Chaser, target: Target, dt: float, running: threading
         with lock:
             chaser.update(dt)
             target.update(dt)
-            # Save positions for plotting
+            
             chaser_positions.append(Vector2D(chaser.position.x, chaser.position.y))
             target_positions.append(Vector2D(target.position.x, target.position.y))
 
-            if chaser.fuel <= 0 or target.fuel <= 0:
+            if chaser.fuel <= 0 or target.fuel <= 0:                ## if the fuel finishes the simulation stops
                 print("Simulation stopped: Fuel depleted.")
                 running.clear()
                 break
@@ -27,41 +27,8 @@ def physics_thread(chaser: Chaser, target: Target, dt: float, running: threading
 def decision_thread(chaser: Chaser, target: Target, dt: float, running: threading.Event):
     while running.is_set():
         with lock:
-            dx = target.position.x - chaser.position.x
-            dy = target.position.y - chaser.position.y
-            ##euclidean distance formula for calculating distance
-            distance = (dx**2 + dy**2) ** 0.5
-
-            # Relative direction
-            if dx > 0 and dy > 0:
-                direction = "north east"
-            elif dx > 0 and dy < 0:
-                direction = "south east"
-            elif dx < 0 and dy > 0:
-                direction = "north west"
-            elif dx < 0 and dy < 0:
-                direction = "south west"
-            elif dx > 0:
-                direction = "east"
-            elif dx < 0:
-                direction = "west"
-            elif dy > 0:
-                direction = "north"
-            elif dy < 0:
-                direction = "south"
-            else:
-                direction = "here"
-
-            # Decide speed
-            if distance > 5.0:
-                chaser.speed = min(chaser.speed + 0.5, 10.0)
-            elif distance < 2.0:
-                chaser.speed = max(chaser.speed - 0.5, 0)
-
-            # Update velocity toward target
-            if distance != 0:
-                chaser.velocity.x = dx / distance * chaser.speed
-                chaser.velocity.y = dy / distance * chaser.speed      
+            # Delegate decision-making to the Chaser object
+            chaser.decide_action(target.position)
         time.sleep(dt)
 
 # takes the logs of the chaser vehicle in th form of an ASCII dashboard

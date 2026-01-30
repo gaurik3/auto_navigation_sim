@@ -30,29 +30,30 @@ class Vehicle:
         self._speed = value
 ## updating position and fuel based on velocity and speed
     def update(self, dt: float) -> None:
-        self.position += self.velocity * dt
+        self.position += self.velocity * dt             ## new position = old position + velocity * time(dt)(********)
         FUEL_CONSUMPTION_RATE = 1.5
         self.fuel = max(0, self.fuel - self.speed * dt * FUEL_CONSUMPTION_RATE)     
 
 class Chaser(Vehicle):          ## chaser class using inheritance from vehicle
     def decide_action(self, target_position: Vector2D) -> None:
-        direction = Vector2D(target_position.x - self.position.x, target_position.y - self.position.y)
-        distance = (direction.x**2 + direction.y**2)**0.5
+        direction = Vector2D(target_position.x - self.position.x, target_position.y - self.position.y)      ## pointing the direction of the target(**********)
+        distance = (direction.x**2 + direction.y**2)**0.5                                                   ## euclidean distance formula
 
         # Adjust speed
         if distance > 5.0:
-            self.speed = min(MAX_SPEED, self.speed + 0.5)
-        elif distance < 2.0:
-            self.speed = max(0, self.speed - 0.5)
+            self.speed = min(MAX_SPEED, self.speed + 0.5)           ## increases speed if farhter from target
+        elif distance < 2.0:                            
+            self.speed = max(0, self.speed - 0.5)                   ## decreases speed if closer to target
 
-        # Normalize direction vector to set velocity
+        
         if distance != 0:
-            self.velocity = Vector2D(direction.x / distance * self.speed, direction.y / distance * self.speed)
+            self.velocity = Vector2D(direction.x / distance * self.speed, direction.y / distance * self.speed)         
+            ## coordinate of direction divided by distance gives unit vector and multiplied by speed gives velocity(**********)
 
-
-class Target(Vehicle):          ## target class using inheritance from vehicle
+class Target(Vehicle):          ## target class using inheritance from vehicle, does not move in a specific path, only in a straight line with constant speed
     def decide_action(self) -> None:
         pass
+
 ##sample case to test the classes
 if __name__ == "__main__":
     chaser = Chaser(position=Vector2D(0,0), velocity=Vector2D(0,0), fuel=10, speed=1)
